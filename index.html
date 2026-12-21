@@ -5,12 +5,21 @@
 <title>Litro | ليترو – متابع البنزين والصيانة</title>
 <meta name="claude:search" content="Litro (ليترو): bilingual (Arabic/English) sporty car tracker for several cars: fuel 80/92/95 fill-ups with partial tanks, L/100km, km per litre, cost per km, charts, service every 10,000 km to 120,000 km with notes and costs, oil change by time, licence and insurance reminders, backup and restore. تطبيق متابعة البنزين والصيانة وتجديدات العربية. Similar to Fuelio.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#14181C">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="apple-mobile-web-app-title" content="Litro">
+<link rel="apple-touch-icon" sizes="180x180" href="icon-180.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<script>try{var tm=localStorage.getItem('litro-theme');if(tm&&tm!=='auto')document.documentElement.setAttribute('data-theme',tm)}catch(e){}</script>
 
 <style>
 :root{--bg:#E9ECEF;--card:#fff;--ink:#14181C;--mute:#5E6872;--line:#D5DAE0;--acc:#E10600;--acc2:#FDE7E5;--ok:#17A266;--warn:#C27A00;--warn2:#FFF1D6;--field:#F3F5F7;
-box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
-@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0C0E10;--card:#16191D;--ink:#F2F4F6;--mute:#8B95A0;--line:#262B31;--acc:#FF3B30;--acc2:#2A1513;--ok:#2FD98A;--warn:#FFB224;--warn2:#2D2410;--field:#0F1215}}
-:root[data-theme="dark"]{--bg:#0C0E10;--card:#16191D;--ink:#F2F4F6;--mute:#8B95A0;--line:#262B31;--acc:#FF3B30;--acc2:#2A1513;--ok:#2FD98A;--warn:#FFB224;--warn2:#2D2410;--field:#0F1215}
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0C0E10;--card:#16191D;--ink:#F2F4F6;--mute:#8B95A0;--line:#262B31;--acc:#FF3B30;--acc2:#2A1513;--ok:#2FD98A;--warn:#FFB224;--warn2:#2D2410;--field:#0F1215;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0C0E10;--card:#16191D;--ink:#F2F4F6;--mute:#8B95A0;--line:#262B31;--acc:#FF3B30;--acc2:#2A1513;--ok:#2FD98A;--warn:#FFB224;--warn2:#2D2410;--field:#0F1215;color-scheme:dark}
 *{box-sizing:border-box}
 html{scroll-padding-top:env(safe-area-inset-top,0px)}
 body{margin:0;background:var(--bg);color:var(--ink);font-family:Rajdhani,Tajawal,system-ui,sans-serif;font-size:17px;line-height:1.55;font-weight:500}
@@ -96,14 +105,29 @@ p.h{color:var(--mute);font-size:14px;margin:6px 0}
 .ins{font-size:14px;color:#c9d1d9;margin-top:10px;min-height:20px}
 a.btn{display:inline-block;text-align:center;text-decoration:none}
 .foot{text-align:center;color:var(--mute);font-size:13px;margin:18px 0 0}
+.top2{display:grid;grid-template-columns:1fr 1fr;padding:0;overflow:hidden}
+.top2 .tc{padding:12px 14px;min-width:0}
+.top2 .tc+.tc{border-inline-start:1px solid var(--line)}
+.top2 small{display:block;color:var(--mute);font-size:14px}
+.top2 b{display:block;font-size:23px;line-height:1.3;margin-top:2px}
+.top2 i{display:block;font-style:normal;font-size:13px;color:var(--mute);margin-top:2px;line-height:1.35}
+.top2 .due b,.top2 .due i{color:var(--acc)}
+.fb{background:var(--warn2);color:var(--warn);border-radius:8px;padding:8px 12px;margin-top:6px;font-size:14px;font-weight:600;line-height:1.5}
+.fb.bad{background:var(--acc2);color:var(--acc)}
+.fb[hidden]{display:none}
+.tab.anim{animation:tabin .2s cubic-bezier(.2,.8,.2,1) both}
+@keyframes tabin{from{opacity:0;transform:translateX(var(--tx,8px))}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){.tab.anim{animation:none}}
+#thm{font:inherit;font-weight:700;font-size:15px;color:#fff;background:#14181c;border:2px solid var(--acc);border-radius:8px;padding:3px 8px;cursor:pointer;line-height:1.4}
 </style>
 </head>
 <body>
 <main>
 <div id="serr" class="alert bad" role="alert" style="display:none;position:sticky;top:0;z-index:20"></div>
-<header><h1>🏎️ <span data-i="app"></span><small data-i="sub"></small></h1><div class="hr"><select id="lang" aria-label="Language"><option value="ar">AR</option><option value="en">EN</option><option value="es">ESP</option><option value="de">GER</option></select></div><select id="carsel" aria-label="Car"></select></header>
+<header><h1>🏎️ <span data-i="app"></span><small data-i="sub"></small></h1><div class="hr"><button id="thm" type="button" aria-label="Theme">◐</button><select id="lang" aria-label="Language"><option value="ar">AR</option><option value="en">EN</option><option value="es">ESP</option><option value="de">GER</option></select></div><select id="carsel" aria-label="Car"></select></header>
 
 <section class="tab on" id="t-home">
+ <div class="card top2" id="top2"></div>
  <div id="alert"></div>
  <div class="card hero"><div class="lbl" data-i="avg"></div>
   <div class="gw"><svg viewBox="0 0 240 190" aria-hidden="true"><defs><linearGradient id="gr" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#E10600"/><stop offset=".7" stop-color="#FF3B30"/><stop offset="1" stop-color="#FF8A3D"/></linearGradient></defs>
@@ -130,8 +154,8 @@ a.btn{display:inline-block;text-align:center;text-decoration:none}
   <div class="chips" role="radiogroup" id="chips"></div>
   <label for="date" data-i="date"></label><input id="date" type="date">
   <div class="row">
-   <div><label for="odo" data-i="odo"></label><input id="odo" type="text" inputmode="numeric" autocomplete="off" enterkeyhint="done"><p class="h" id="lastodo" style="margin:4px 0 0"></p></div>
-   <div><label for="lit" data-i="lit"></label><input id="lit" type="text" inputmode="decimal" autocomplete="off" enterkeyhint="done"></div>
+   <div><label for="odo" data-i="odo"></label><input id="odo" type="text" inputmode="numeric" autocomplete="off" enterkeyhint="done"><div class="fb" id="fodo" role="alert" hidden></div><p class="h" id="lastodo" style="margin:4px 0 0"></p></div>
+   <div><label for="lit" data-i="lit"></label><input id="lit" type="text" inputmode="decimal" autocomplete="off" enterkeyhint="done"><div class="fb" id="flit" role="alert" hidden></div></div>
   </div>
   <label for="price" data-i="price"></label><input id="price" type="text" inputmode="decimal" autocomplete="off" enterkeyhint="done">
   <label for="amt" data-i="amt"></label><input id="amt" type="text" inputmode="decimal" autocomplete="off" enterkeyhint="done"><p class="h" data-i="amtH" style="margin:4px 0 0"></p>
@@ -139,7 +163,6 @@ a.btn{display:inline-block;text-align:center;text-decoration:none}
   <label for="note" data-i="note"></label><input id="note" type="text" maxlength="300">
   <button class="btn" id="save" data-i="save"></button>
   <button class="btn s" id="cancelEdit" style="display:none;margin-top:10px;background:var(--ink);color:var(--bg)" data-i="cancel"></button>
-  <div class="err" id="err" role="alert"></div>
  </div>
  <p class="empty" data-i="hint"></p>
 </section>
@@ -153,10 +176,14 @@ a.btn{display:inline-block;text-align:center;text-decoration:none}
   <div id="dlist"></div>
   <div class="inl" style="margin-top:10px"><input id="dn" list="dl" maxlength="40"><datalist id="dl"></datalist><input id="dd" type="date" style="max-width:150px"></div>
   <button class="btn s" id="dadd" style="margin-top:10px" data-i="add"></button>
+  <button class="addn" data-ics="all" data-i="icsAll" style="margin-top:14px;font-size:14px"></button>
+  <p class="h" id="icsmsg" role="status" style="min-height:18px;margin:4px 0 0"></p>
+  <p class="h" data-i="icsH"></p>
  </div>
+ <h2 data-i="tParts"></h2>
+ <p class="h" data-i="partsH"></p>
+ <div class="card" id="plist"></div>
 </section>
-
-<section class="tab" id="t-parts"><p class="h" data-i="partsH"></p><div class="card" id="plist"></div></section>
 
 <section class="tab" id="t-more">
  <h2 data-i="cars"></h2>
@@ -167,8 +194,11 @@ a.btn{display:inline-block;text-align:center;text-decoration:none}
  <div class="card"><p class="h" data-i="bakH"></p>
   <textarea id="bk" readonly aria-label="Backup" hidden></textarea>
   <button class="btn s" id="cp" style="margin-top:8px" data-i="copy"></button>
+  <div class="inl" style="margin-top:8px;gap:8px"><button class="btn s" id="bdl" data-i="bakDl" style="flex:1"></button><button class="btn s" id="bin" data-i="bakIn" style="flex:1;background:var(--ink);color:var(--bg)"></button></div>
+  <input type="file" id="bfile" accept=".json,application/json" hidden>
   <label for="imp" data-i="paste"></label><textarea id="imp"></textarea>
-  <button class="btn s" id="rst" style="margin-top:8px" data-i="rst"></button><div class="err" id="bmsg" role="status"></div></div>
+  <button class="btn s" id="rst" style="margin-top:8px" data-i="rst"></button><div class="err" id="bmsg" role="status"></div>
+  <button class="btn s" id="csv" style="margin-top:6px" data-i="csv"></button></div>
  <h2 data-i="inst"></h2>
  <div class="card"><p class="h" style="font-size:15px;color:var(--ink)" data-i="instH"></p></div>
  <h2 data-i="news"></h2>
@@ -183,7 +213,6 @@ a.btn{display:inline-block;text-align:center;text-decoration:none}
  <button role="tab" data-t="home" aria-selected="true" data-i="tHome"></button>
  <button role="tab" data-t="add" aria-selected="false" data-i="tAdd"></button>
  <button role="tab" data-t="svc" aria-selected="false" data-i="tSvc"></button>
- <button role="tab" data-t="parts" aria-selected="false" data-i="tParts"></button>
  <button role="tab" data-t="more" aria-selected="false" data-i="tMore"></button>
 </nav>
 
@@ -198,10 +227,112 @@ Object.assign(T.ar,{tParts:'القطع',partsH:'دي متوسطات عامة م�
 Object.assign(T.en,{tParts:'Parts',partsH:'These are general averages, not fixed rules. Your car manual is the reference, and dust and heavy traffic can shorten them. Tap “Changed now” or set the km and Litro tells you when the next one is due.',every:'Every',lastCh:'Last changed',nextFrom:'Next from',chNow:'✓ Changed now',chAt:'✎ At km…',soon:'Soon'});
 Object.assign(T,{es:{sub:'Control de combustible y mantenimiento',avg:'Consumo medio',u100:'L / 100 km',kpl:'Km por litro',cpk:'Coste por km',mL:'Combustible este mes',mC:'Gasto este mes',dKm:'Distancia diaria',dL:'Combustible diario',dC:'Gasto diario',tot:'Distancia total',km:'km',l:'L',eg:'EGP',byType:'Por tipo de combustible',recent:'Últimos repostajes',none:'Aún no hay repostajes. Añade el primero en «Nuevo repostaje».',noType:'Se necesitan dos repostajes completos.',tHome:'Resumen',tAdd:'Nuevo repostaje',tSvc:'Servicio',tMore:'Más',tParts:'Piezas',fuel:'Tipo de combustible',date:'Fecha',odo:'Cuentakilómetros (km)',lit:'Litros',price:'Precio por litro (EGP)',full:'Depósito lleno',part:'Repostaje parcial (se cuenta en el siguiente completo)',save:'Guardar repostaje',hint:'El primer repostaje es el punto de partida. Después, desmarca la casilla si no llenaste el depósito.',e1:'Introduce km, litros y precio por litro.',e2:'Ya existe un repostaje con ese kilometraje.',e3:'El kilometraje es menor que el del último repostaje. Revísalo.',first:'Primer repostaje (punto de partida)',per:'L/100 km',del:'¿Confirmar?',next:'Próximo servicio',svc:'Servicio a los',left:'faltan',over:'vencido hace',needFill:'Registra un repostaje para conocer tu kilometraje',all:'Todos los servicios hasta 120.000 km hechos 👏',done:'Hecho',due:'Toca',nx:'Siguiente',undo:'Toca para deshacer',tap:'Toca cuando esté hecho',fills:'repostajes',loc:'es-ES',note:'Nota (opcional)',notePh:'Escribe tu nota aquí...',addNote:'+ Añadir nota',saveN:'Guardar',cost:'Coste (EGP)',addSvc:'+ Nota / coste',markPast:'Marcar como hechos los servicios pasados',svcTot:'Gasto total en servicios',c1:'Consumo (L/100 km)',c2:'Gasto mensual en combustible (EGP)',noChart:'Registra dos repostajes completos para ver el gráfico.',rem:'Renovaciones y recordatorios',oil:'Último cambio de aceite',oilH:'Te avisamos 6 meses después de esta fecha.',oilT:'Cambio de aceite (6 meses)',dn:'Nombre (permiso, seguro...)',pre:'Permiso de circulación,Seguro,ITV,Carnet de conducir',add:'Añadir',days:'días',dLeft:'en',dOver:'vencido hace',bak:'Copia de seguridad',bakH:'Pulsa «Copiar» y guarda la copia en tus notas o envíatela. Si cambias de móvil, pégala abajo.',copy:'Copiar',copied:'Copiado ✓',paste:'Pega aquí una copia',rst:'Restaurar',bad:'Este texto no es una copia válida.',ok:'Datos restaurados ✓',cars:'Coches',carNm:'Nombre del coche',addCar:'Nuevo coche',ren:'Renombrar el actual',myCar:'Mi coche',inst:'Instalar en el móvil',instH:'iPhone: en Safari pulsa Compartir y «Añadir a pantalla de inicio». Android: en el menú de Chrome elige «Instalar app».',app:'LITRO',news:'Mantente al día',newsH:'¿Quieres enterarte de las novedades? Suscríbete con tu correo (opcional).',newsBtn:'Suscribirme',newsP:'Se abrirá un correo listo. Si lo envías, aceptas recibir novedades y puedes pedir la baja cuando quieras. Si no lo envías, no se guarda nada.',newsSub:'Suscripción a novedades de Litro',newsBody:'Acepto recibir novedades de Litro en este correo.',sup:'Soporte',supH:'¿Problema o sugerencia? Escríbenos y te respondemos.',supBtn:'Escribir a soporte',cpm:'Copiar correo',priv:'Tus datos se quedan solo en tu dispositivo. No recopilamos nada sobre ti, salvo que te suscribas tú.',foot:'Litro · v1.0 🏁',insSame:'Tu consumo es estable 👌',insMore:'El último repostaje consumió un {p}% más que tu media ⚠️',insLess:'El último repostaje consumió un {p}% menos que tu media 🔥',copyFail:'La copia automática está bloqueada, copia el texto mostrado',editing:'Editando un repostaje guardado',saveEdit:'Guardar cambios',cancel:'Cancelar',same:'↻ Igual que la última vez',amt:'Importe pagado (opcional)',amtH:'Escribe el importe y calculamos los litros con el precio.',lastOdo:'Última lectura',odoT:'Cuentakilómetros (km)',i1:'🛣️ Distancia registrada',i2:'⛽ Litros totales',i3:'💰 Gasto total',i4:'🧾 Repostajes',i5:'🏆 Mejor (L/100)',i6:'📅 Desde el último',partsH:'Son promedios generales, no reglas fijas. El manual de tu coche es la referencia; el polvo y el tráfico pueden acortarlos. Pulsa «Cambiado ahora» o indica los km y Litro te avisa del siguiente.',every:'Cada',lastCh:'Último cambio',nextFrom:'Próximo desde',chNow:'✓ Cambiado ahora',chAt:'✎ A los km…',soon:'Pronto'},
 de:{sub:'Kraftstoff- & Wartungs-Tracker',avg:'Durchschnittsverbrauch',u100:'L / 100 km',kpl:'Km pro Liter',cpk:'Kosten pro km',mL:'Kraftstoff diesen Monat',mC:'Ausgaben diesen Monat',dKm:'Tägliche Strecke',dL:'Täglicher Verbrauch',dC:'Tägliche Kosten',tot:'Gesamtstrecke',km:'km',l:'L',eg:'EGP',byType:'Nach Kraftstoffart',recent:'Letzte Tankungen',none:'Noch keine Tankungen. Füge die erste unter «Neue Tankung» hinzu.',noType:'Zwei volle Tankungen nötig.',tHome:'Übersicht',tAdd:'Neue Tankung',tSvc:'Wartung',tMore:'Mehr',tParts:'Teile',fuel:'Kraftstoffart',date:'Datum',odo:'Kilometerstand (km)',lit:'Liter',price:'Preis pro Liter (EGP)',full:'Tank voll',part:'Teiltankung (wird bei der nächsten vollen gezählt)',save:'Tankung speichern',hint:'Die erste Tankung ist der Startpunkt. Danach Haken entfernen, wenn der Tank nicht voll wurde.',e1:'Kilometerstand, Liter und Preis eingeben.',e2:'Für diesen Kilometerstand gibt es schon eine Tankung.',e3:'Kilometerstand ist niedriger als bei der letzten Tankung. Bitte prüfen.',first:'Erste Tankung (Startpunkt)',per:'L/100 km',del:'Bestätigen?',next:'Nächste Wartung',svc:'Wartung bei',left:'noch',over:'überfällig seit',needFill:'Tankung eintragen, damit wir deinen Stand kennen',all:'Alle Wartungen bis 120.000 km erledigt 👏',done:'Erledigt',due:'Fällig',nx:'Nächste',undo:'Tippen zum Rückgängigmachen',tap:'Tippen, wenn erledigt',fills:'Tankungen',loc:'de-DE',note:'Notiz (optional)',notePh:'Notiz hier eingeben...',addNote:'+ Notiz',saveN:'Speichern',cost:'Kosten (EGP)',addSvc:'+ Notiz / Kosten',markPast:'Vergangene Wartungen als erledigt markieren',svcTot:'Wartungskosten gesamt',c1:'Verbrauch (L/100 km)',c2:'Monatliche Kraftstoffkosten (EGP)',noChart:'Zwei volle Tankungen eintragen, um das Diagramm zu sehen.',rem:'Fristen & Erinnerungen',oil:'Letzter Ölwechsel',oilH:'Wir erinnern dich 6 Monate nach diesem Datum.',oilT:'Ölwechsel (6 Monate)',dn:'Name (Zulassung, Versicherung...)',pre:'Zulassung,Versicherung,TÜV,Führerschein',add:'Hinzufügen',days:'Tagen',dLeft:'in',dOver:'überfällig seit',bak:'Sicherung',bakH:'Tippe auf «Kopieren» und speichere die Sicherung in deinen Notizen. Beim Handywechsel unten einfügen.',copy:'Kopieren',copied:'Kopiert ✓',paste:'Sicherung hier einfügen',rst:'Wiederherstellen',bad:'Dieser Text ist keine gültige Sicherung.',ok:'Daten wiederhergestellt ✓',cars:'Fahrzeuge',carNm:'Fahrzeugname',addCar:'Neues Fahrzeug',ren:'Aktuelles umbenennen',myCar:'Mein Auto',inst:'Auf dem Handy installieren',instH:'iPhone: In Safari auf Teilen tippen, dann «Zum Home-Bildschirm». Android: im Chrome-Menü «App installieren».',app:'LITRO',news:'Auf dem Laufenden',newsH:'Neuigkeiten erhalten? Abonniere mit deiner E-Mail (optional).',newsBtn:'Abonnieren',newsP:'Es öffnet sich eine fertige E-Mail. Wenn du sie sendest, stimmst du dem Erhalt von Neuigkeiten zu und kannst jederzeit abbestellen. Ohne Senden wird nichts gespeichert.',newsSub:'Litro-Neuigkeiten abonnieren',newsBody:'Ich möchte Litro-Neuigkeiten an diese E-Mail-Adresse erhalten.',sup:'Support',supH:'Problem oder Vorschlag? Schreib uns, wir antworten.',supBtn:'Support schreiben',cpm:'E-Mail kopieren',priv:'Deine Daten bleiben nur auf deinem Gerät. Wir erfassen nichts über dich, außer du abonnierst selbst.',foot:'Litro · v1.0 🏁',insSame:'Dein Verbrauch ist stabil 👌',insMore:'Letzte Tankung: {p}% mehr als dein Durchschnitt ⚠️',insLess:'Letzte Tankung: {p}% weniger als dein Durchschnitt 🔥',copyFail:'Automatisches Kopieren blockiert, bitte den Text manuell kopieren',editing:'Gespeicherte Tankung bearbeiten',saveEdit:'Änderungen speichern',cancel:'Abbrechen',same:'↻ Wie letztes Mal',amt:'Bezahlter Betrag (optional)',amtH:'Betrag eingeben, die Liter werden aus dem Preis berechnet.',lastOdo:'Letzter Stand',odoT:'Kilometerzähler (km)',i1:'🛣️ Erfasste Strecke',i2:'⛽ Liter gesamt',i3:'💰 Gesamtkosten',i4:'🧾 Tankungen',i5:'🏆 Bester (L/100)',i6:'📅 Seit letzter Tankung',partsH:'Das sind allgemeine Durchschnittswerte. Maßgeblich ist das Handbuch deines Fahrzeugs; Staub und Stadtverkehr können sie verkürzen. Tippe «Jetzt gewechselt» oder gib den Stand ein, dann sagt Litro, wann der nächste fällig ist.',every:'Alle',lastCh:'Zuletzt gewechselt',nextFrom:'Nächster ab',chNow:'✓ Jetzt gewechselt',chAt:'✎ Bei km…',soon:'Bald'}});
+Object.assign(T.ar,{bakDl:'نزّل نسخة احتياطية',bakIn:'استورد من ملف',csv:'تصدير CSV لإكسل',ics:'📅 تذكير في التقويم',icsAll:'📅 ضيف كل التذكيرات مرة واحدة',icsH:'هينزل ملف تقويم صغير. افتحه وهو يضيف الموعد على تقويم الموبايل ويفكّرك في ميعاده، من غير نت ومن غير حساب.',icsNone:'مفيش مواعيد متاحة تضيفها للتقويم دلوقتي.',bakDone:'نزّل ✓',thAuto:'تلقائي (زي إعدادات الموبايل)',thLight:'فاتح',thDark:'غامق'});
+Object.assign(T.en,{bakDl:'Download backup',bakIn:'Import from file',csv:'Export CSV for Excel',ics:'📅 Calendar reminder',icsAll:'📅 Add all reminders at once',icsH:'Downloads a small calendar file. Open it and the date is added to your phone calendar with an alert, no internet and no account.',icsNone:'No dates available to add to the calendar yet.',bakDone:'Downloaded ✓',thAuto:'Auto (follow phone)',thLight:'Light',thDark:'Dark'});
+Object.assign(T.es,{bakDl:'Descargar copia',bakIn:'Importar archivo',csv:'Exportar CSV para Excel',ics:'📅 Recordatorio en el calendario',icsAll:'📅 Añadir todos los recordatorios',icsH:'Descarga un archivo de calendario. Ábrelo y la fecha se añade a tu calendario con aviso, sin internet ni cuenta.',icsNone:'Todavía no hay fechas para añadir al calendario.',bakDone:'Descargado ✓',thAuto:'Automático (como el móvil)',thLight:'Claro',thDark:'Oscuro'});
+Object.assign(T.de,{bakDl:'Sicherung laden',bakIn:'Datei importieren',csv:'CSV für Excel',ics:'📅 Kalender-Erinnerung',icsAll:'📅 Alle Erinnerungen auf einmal',icsH:'Lädt eine kleine Kalenderdatei. Öffne sie, dann wird der Termin mit Erinnerung in deinen Kalender eingetragen, ohne Internet und Konto.',icsNone:'Noch keine Termine für den Kalender vorhanden.',bakDone:'Geladen ✓',thAuto:'Automatisch (wie Handy)',thLight:'Hell',thDark:'Dunkel'});
 Object.assign(T.ar,{price:'سعر اللتر (جنيه) — اختياري',amtH:'مش عارف سعر اللتر؟ اكتب المبلغ اللي دفعته وعدد اللترات، وهنحسب السعر لوحده. ولو كتبت السعر، المبلغ بيتحسب تلقائي.',fOdo:'قراءة العداد',fLit:'عدد اللترات',miss:'لسه ناقص: ',and:' و',e1:'اكتب قراءة العداد وعدد اللترات.',e3w:'قراءة العداد ({o}) أقل من آخر تفويلة ({l} كم). لو الرقم صح اضغط «حفظ» تاني، ولو فيه غلط عدّله.',eSave:'مش قادر أحفظ على ذاكرة المتصفح، فالتفويلة مااتحفظتش. جرّب تفتح اللينك في تصفح عادي (مش تصفح خاص) أو فضّي مساحة على الموبايل، وبعدين دوس حفظ تاني.'});
 Object.assign(T.en,{price:'Price per litre (EGP) — optional',amtH:'No price per litre? Enter the amount you paid and the litres, and the price is worked out. If you enter a price, the amount fills in by itself.',fOdo:'odometer',fLit:'litres',miss:'Still missing: ',and:' and ',e1:'Enter the odometer and the litres.',e3w:'The odometer ({o}) is lower than your last fill-up ({l} km). Tap Save again if that is right, or correct it.',eSave:'Could not save to browser storage, so this fill-up was not saved. Open the link in a normal (not private) window or free up space on the phone, then tap Save again.'});
 Object.assign(T.es,{price:'Precio por litro (EGP) — opcional',amtH:'¿Sin precio por litro? Escribe el importe pagado y los litros, y calculamos el precio. Si escribes el precio, el importe se rellena solo.',fOdo:'kilometraje',fLit:'litros',miss:'Falta: ',and:' y ',e1:'Introduce el kilometraje y los litros.',e3w:'El kilometraje ({o}) es menor que el del último repostaje ({l} km). Pulsa Guardar otra vez si es correcto, o corrígelo.',eSave:'No se pudo guardar en el almacenamiento del navegador, así que el repostaje no se guardó. Abre el enlace en una ventana normal (no privada) o libera espacio y vuelve a pulsar Guardar.'});
 Object.assign(T.de,{price:'Preis pro Liter (EGP) — optional',amtH:'Kein Preis pro Liter? Betrag und Liter eingeben, der Preis wird berechnet. Mit Preis wird der Betrag automatisch gefüllt.',fOdo:'Kilometerstand',fLit:'Liter',miss:'Fehlt noch: ',and:' und ',e1:'Kilometerstand und Liter eingeben.',e3w:'Der Kilometerstand ({o}) ist niedriger als bei der letzten Tankung ({l} km). Tippe erneut auf Speichern, wenn es stimmt, oder korrigiere ihn.',eSave:'Speichern im Browser-Speicher fehlgeschlagen, die Tankung wurde nicht gespeichert. Öffne den Link in einem normalen (nicht privaten) Fenster oder schaffe Platz auf dem Handy und tippe erneut auf Speichern.'});
+/* ===== v1.1: installable app, calendar reminders, file backup, CSV export ===== */
+const two2=n=>String(n).padStart(2,'0');
+function stampUTC(){const d=new Date();return d.getUTCFullYear()+two2(d.getUTCMonth()+1)+two2(d.getUTCDate())+'T'+two2(d.getUTCHours())+two2(d.getUTCMinutes())+two2(d.getUTCSeconds())+'Z'}
+const nf=(n,d=0)=>Number(n).toLocaleString('en-US',{minimumFractionDigits:0,maximumFractionDigits:d});
+function downloadFile(name,data,type){
+ try{
+  const url=URL.createObjectURL(new Blob([data],{type:type||'application/octet-stream'}));
+  const a=document.createElement('a');a.href=url;a.download=name;a.rel='noopener';a.style.display='none';
+  document.body.appendChild(a);a.click();
+  setTimeout(()=>{URL.revokeObjectURL(url);a.remove()},8000);
+  return true;
+ }catch(e){return false}
+}
+const ICSESC=s=>String(s).replace(/\\/g,'\\\\').replace(/;/g,'\\;').replace(/,/g,'\\,').replace(/\r?\n/g,'\\n');
+function icsFold(line){
+ const enc=new TextEncoder(),parts=[];let cur='',n=0;
+ for(const ch of line){const b=enc.encode(ch).length;if(n+b>72){parts.push(cur);cur=' '+ch;n=1+b}else{cur+=ch;n+=b}}
+ parts.push(cur);return parts.join('\r\n');
+}
+function icsEvent(uid,date,summary,desc){
+ const d=String(date).replace(/-/g,'');
+ return ['BEGIN:VEVENT','UID:'+uid,'DTSTAMP:'+stampUTC(),'DTSTART:'+d+'T090000','DTEND:'+d+'T093000','SUMMARY:'+ICSESC(summary),'DESCRIPTION:'+ICSESC(desc),'TRANSP:TRANSPARENT','BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:'+ICSESC(summary),'TRIGGER:PT0S','END:VALARM','END:VEVENT'].map(icsFold).join('\r\n');
+}
+function icsCal(evs){
+ const head=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Litro//Litro Reminders//AR','CALSCALE:GREGORIAN','METHOD:PUBLISH','X-WR-CALNAME:'+ICSESC('تذكيرات ليترو')].map(icsFold).join('\r\n');
+ return head+'\r\n'+evs.join('\r\n')+'\r\n'+icsFold('END:VCALENDAR')+'\r\n';
+}
+function remindersFor(c){
+ const o=cur(c),s=stats(c,segs(c)),out=[];
+ const dkm=s&&s.days>0?s.dist/s.days:0,per=dkm>0?dkm:30,name=c.name||'عربيتي';
+ const when=r=>{if(!(r>0))return{date:today(),days:0};const d=new Date();d.setDate(d.getDate()+Math.ceil(r/per));return{date:iso(d),days:Math.ceil(r/per)}};
+ const kmLine=r=>r>0?`فاضل ${nf(r)} كم (حوالي ${Math.ceil(r/per)} يوم).`:`مستحقة من ${nf(-r)} كم.`;
+ const est=`التاريخ تقديري على أساس ${nf(per)} كم في اليوم${dkm?'':' (مفيش بيانات كفاية، فده متوسط افتراضي)'}.`;
+ const nx=MS.find(m=>!c.done.includes(m));
+ if(o&&nx){const r=nx-o,w=when(r);
+  out.push({key:'svc'+nx,date:w.date,summary:`🔧 صيانة ${nf(nx)} كم — ${name}`,desc:`${kmLine(r)}\nالعداد الحالي ${nf(o)} كم.\n${est}\nمن تطبيق ليترو.`})}
+ if(c.oil){const due=addM(c.oil,6),d=dTo(due);
+  out.push({key:'oil',date:d<0?today():due,summary:`🛢️ تغيير زيت — ${name}`,desc:`آخر تغيير زيت: ${c.oil}.\nالموعد بعد ٦ شهور من التاريخ ده: ${due}${d<0?' (متأخر)':''}.\nمن تطبيق ليترو.`})}
+ c.docs.forEach(x=>{const d=dTo(x.date);
+  out.push({key:'doc'+x.id,date:d<0?today():x.date,summary:`📄 ${x.name} — ${name}`,desc:`تجديد ${x.name}.\nالموعد: ${x.date}${d<0?' (متأخر)':''}.\nمن تطبيق ليترو.`})});
+ if(o)PARTS.forEach(x=>{const p=c.parts[x[0]];if(p==null)return;
+  const nk=p+x[5],r=nk-o,w=when(r);
+  out.push({key:'part'+x[0],date:w.date,summary:`🔩 ${x[LI()]} — ${name}`,desc:`${kmLine(r)}\nآخر تغيير عند ${nf(p)} كم، والجاي من ${nf(nk)} كم.\n${est}\nمن تطبيق ليترو.`})});
+ return out;
+}
+function icsMsg(m){const el=$('icsmsg');if(!el)return;el.textContent=m;clearTimeout(icsMsg._t);icsMsg._t=setTimeout(()=>{el.textContent=''},4000)}
+function icsClick(k){
+ const c=car(),list=remindersFor(c);
+ if(k==='all'){
+  if(!list.length){icsMsg(t('icsNone'));return}
+  downloadFile('litro-reminders-all.ics',icsCal(list.map(r=>icsEvent('litro-'+c.id+'-'+r.key+'@litro',r.date,r.summary,r.desc))),'text/calendar;charset=utf-8');
+  return;
+ }
+ const one=list.find(r=>r.key===k);
+ if(one)downloadFile('litro-'+k+'.ics',icsCal([icsEvent('litro-'+c.id+'-'+one.key+'@litro',one.date,one.summary,one.desc)]),'text/calendar;charset=utf-8');
+}
+function csvBuild(){
+ const ar=S.lang==='ar',multi=S.cars.length>1,carH=ar?'العربية':'Car';
+ const cell=v=>{const s=v==null?'':String(v);return /[",\r\n]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s};
+ const head=a=>(multi?[carH,...a]:a).map(cell).join(',');
+ const num=v=>String(Number(v));
+ const rows=[];
+ rows.push(head(ar?['التاريخ','العداد (كم)','اللترات','سعر اللتر','التكلفة الإجمالية','نوع البنزين','النوع','ملاحظة']:['Date','Odometer (km)','Litres','Price per litre','Total cost','Fuel type','Fill','Note']));
+ S.cars.forEach(c=>{
+  const row=a=>(multi?[c.name||(ar?'عربيتي':'My car'),...a]:a).map(cell).join(',');
+  [...c.fills].sort((a,b)=>a.date<b.date?-1:a.date>b.date?1:a.odo-b.odo).forEach(x=>{
+   rows.push(row([x.date,num(x.odo),num(x.lit),x.price>0?num(x.price):'',x.price>0?num(Math.round(x.lit*x.price*100)/100):'',x.type,x.full===false?(ar?'جزئية':'Partial'):(ar?'كاملة':'Full'),x.note||'']));
+  });
+ });
+ rows.push('');
+ rows.push(head(ar?['النوع','العداد (كم)','التكلفة','ملاحظة']:['Type','Odometer (km)','Cost','Note']));
+ S.cars.forEach(c=>{
+  const row=a=>(multi?[c.name||(ar?'عربيتي':'My car'),...a]:a).map(cell).join(',');
+  [...c.done].sort((a,b)=>a-b).forEach(km=>{
+   rows.push(row([ar?'صيانة دورية':'Scheduled service',num(km),c.costs[km]!=null?num(c.costs[km]):'',c.notes[km]||'']));
+  });
+  PARTS.forEach(p=>{const v=c.parts[p[0]];if(v!=null)rows.push(row([p[LI()],num(v),'','']))});
+ });
+ rows.push('');
+ rows.push(head(ar?['التجديد','التاريخ']:['Renewal','Date']));
+ S.cars.forEach(c=>{
+  const row=a=>(multi?[c.name||(ar?'عربيتي':'My car'),...a]:a).map(cell).join(',');
+  if(c.oil)rows.push(row([ar?'تغيير الزيت':'Oil change',c.oil]));
+  [...c.docs].sort((a,b)=>a.date<b.date?-1:1).forEach(x=>rows.push(row([x.name,x.date])));
+ });
+ return rows.join('\r\n')+'\r\n';
+}
+const THEME_KEY='litro-theme';
+function themeMode(){try{return localStorage.getItem(THEME_KEY)||'auto'}catch(e){return 'auto'}}
+function applyTheme(){
+ const m=themeMode(),h=document.documentElement,b=$('thm');
+ if(m==='auto')h.removeAttribute('data-theme');else h.setAttribute('data-theme',m);
+ if(b){b.textContent=m==='auto'?'◐':m==='dark'?'☾':'☀';b.setAttribute('aria-label',t(m==='auto'?'thAuto':m==='dark'?'thDark':'thLight'));b.title=b.getAttribute('aria-label')}
+}
+function applyRestore(txt){
+ try{const o=JSON.parse(txt);if(!o||!Array.isArray(o.cars)||!o.cars.length)throw 0;S=o;norm();save();return true}catch(e){return false}
+}
+
 function load(){
  try{const r=localStorage.getItem(KEY);if(r)return JSON.parse(r)}catch(e){}
  try{const o=JSON.parse(localStorage.getItem('fuel-tracker-v2')||'null');if(o)return{lang:o.lang||'ar',cur:1,cars:[Object.assign(newCar(1,''),{fills:o.fills||[],done:o.done||[],notes:o.notes||{},costs:o.costs||{},prices:o.prices||{},type:o.type||92})]}}catch(e){}
@@ -280,7 +411,7 @@ function renderParts(){
   const tag=p==null?'':r<=0?`<span class="tag t-due">${t('due')}</span>`:r<=1000?`<span class="tag t-due">${t('soon')}</span>`:'<span class="tag t-ok">OK</span>';
   const rng=x[5]===x[6]?f(x[5],0):`${f(x[5],0)}–${f(x[6],0)}`;
   const info=p!=null?`<small>${t('lastCh')}: ${f(p,0)} ${t('km')} · ${t('nextFrom')} ${f(nx,0)} ${t('km')}</small>`:'';
-  const act=pe===x[0]?`<div class="nb"><input id="pi" type="text" inputmode="numeric" autocomplete="off" value="${p!=null?p:Math.round(o)}"><button class="ns" data-ps="${x[0]}">${t('saveN')}</button></div>`:`<div class="inl" style="margin-top:6px;gap:14px"><button class="addn" data-pn="${x[0]}">${t('chNow')}</button><button class="addn" data-pe="${x[0]}">${t('chAt')}</button></div>`;
+  const act=pe===x[0]?`<div class="nb"><input id="pi" type="text" inputmode="numeric" autocomplete="off" value="${p!=null?p:Math.round(o)}"><button class="ns" data-ps="${x[0]}">${t('saveN')}</button></div>`:`<div class="inl" style="margin-top:6px;gap:14px"><button class="addn" data-pn="${x[0]}">${t('chNow')}</button><button class="addn" data-pe="${x[0]}">${t('chAt')}</button>${p!=null?`<button class="addn" data-ics="part${x[0]}" aria-label="${t('ics')}" style="font-size:15px">📅</button>`:''}</div>`;
   return `<div class="item" style="display:block"><div style="display:flex;justify-content:space-between;gap:8px"><b>${x[li]}</b>${tag}</div><small>${t('every')} ${rng} ${t('km')}</small>${info}${act}</div>`}).join('')+PT.map(x=>`<div class="item"><div><b>${x[li]}</b><small>${t('every')} ${x[li+4]}</small></div></div>`).join('');
 }
 function gaugeDraw(p){
@@ -295,6 +426,13 @@ function gaugeDraw(p){
 function renderHome(){
  const c=car(),L=sorted(c),sg=segs(c),s=stats(c,sg);
  $('alert').innerHTML=alerts(c).map(a=>`<div class="alert" data-go="svc">${a}</div>`).join('');
+ {const tcm=today().slice(0,7),tmc=c.fills.filter(x=>x.date.slice(0,7)===tcm).reduce((a,x)=>a+x.lit*x.price,0);
+  const tnx=MS.find(m=>!c.done.includes(m)),to=cur(c);let v='✓',sub=t('all'),cls='';
+  if(tnx){v=`${f(tnx,0)} ${t('km')}`;const r=tnx-to;
+   if(!to)sub=t('needFill');
+   else if(r<=0){sub=`${t('over')} ${f(-r,0)} ${t('km')}`;cls=' due'}
+   else sub=`${t('left')} ${f(r,0)} ${t('km')}`}
+  $('top2').innerHTML=`<div class="tc${cls}"><small>${t('next')}</small><b>${v}</b><i>${sub}</i></div><div class="tc"><small>${t('mC')}</small><b>${f(tmc,0)}</b><i>${t('eg')}</i></div>`}
  $('avg').textContent=s?f(s.l100):'—';
  gaugeDraw(s?Math.min(s.l100/15,1):0);
  {const od=Math.round(cur(c)),st=String(od),ds=st.padStart(6,'0'),zc=ds.length-st.length;
@@ -329,14 +467,14 @@ function renderSvc(){
  const c=car(),o=cur(c),nx=MS.find(m=>!c.done.includes(m));
  $('prog').style.width=(c.done.length/MS.length*100)+'%';
  const tc=Object.values(c.costs).reduce((a,b)=>a+b,0);$('stot').textContent=tc?`${t('svcTot')}: ${f(tc,0)} ${t('eg')}`:'';
- $('next').innerHTML=!nx?`<b>${t('all')}</b>`:(()=>{const r=nx-o;return `<small style="color:var(--mute)">${t('next')}</small><div style="font-size:24px;font-weight:700">${t('svc')} ${f(nx,0)} ${t('km')}</div><div style="color:${o&&r<=0?'var(--warn)':'var(--mute)'}">${o?(r<=0?`${t('over')} ${f(-r,0)} ${t('km')}`:`${t('left')} ${f(r,0)} ${t('km')}`):t('needFill')}</div>`})();
+ $('next').innerHTML=!nx?`<b>${t('all')}</b>`:(()=>{const r=nx-o;return `<small style="color:var(--mute)">${t('next')}</small><div style="font-size:24px;font-weight:700">${t('svc')} ${f(nx,0)} ${t('km')}</div><div style="color:${o&&r<=0?'var(--warn)':'var(--mute)'}">${o?(r<=0?`${t('over')} ${f(-r,0)} ${t('km')}`:`${t('left')} ${f(r,0)} ${t('km')}`):t('needFill')}</div>${o?`<button class="addn" data-ics="svc${nx}" style="margin-top:8px">${t('ics')}</button>`:''}`})();
  $('mlist').innerHTML=MS.map(m=>{
   const d=c.done.includes(m),due=!d&&o>=m,r=m-o;
   const tag=d?`<span class="tag t-ok">${t('done')}</span>`:due?`<span class="tag t-due">${t('due')}</span>`:m===nx?`<span class="tag t-next">${t('nx')}</span>`:'';
   return `<div class="m ${d?'done':''}" data-m="${m}" role="checkbox" aria-checked="${d}" tabindex="0"><span class="ck">${d?'✓':''}</span><div class="n">${t('svc')} ${f(m,0)} ${t('km')}<small>${d?t('undo'):(o&&r>0?`${t('left')} ${f(r,0)} ${t('km')}`:t('tap'))}</small>${noteBox('s',m,c.notes[m])}</div>${tag}</div>`}).join('');
  const when=d=>d<0?`${t('dOver')} ${f(-d,0)} ${t('days')}`:`${t('dLeft')} ${f(d,0)} ${t('days')}`;
- $('oilst').textContent=c.oil?`${t('oilT')}: ${when(dTo(addM(c.oil,6)))}`:t('oilH');
- $('dlist').innerHTML=[...c.docs].sort((a,b)=>a.date<b.date?-1:1).map(x=>{const d=dTo(x.date);return `<div class="item"><div><b>${esc(x.name)}</b><small style="${d<=30?'color:var(--warn)':''}">${x.date} · ${when(d)}</small></div><button class="x" aria-label="×" data-deld="${x.id}">✕</button></div>`}).join('');
+ $('oilst').innerHTML=c.oil?`${t('oilT')}: ${when(dTo(addM(c.oil,6)))} <button class="addn" data-ics="oil">${t('ics')}</button>`:t('oilH');
+ $('dlist').innerHTML=[...c.docs].sort((a,b)=>a.date<b.date?-1:1).map(x=>{const d=dTo(x.date);return `<div class="item"><div><b>${esc(x.name)}</b><small style="${d<=30?'color:var(--warn)':''}">${x.date} · ${when(d)}</small></div><button class="addn" data-ics="doc${x.id}" aria-label="${t('ics')}" style="font-size:16px;padding:4px 8px">📅</button><button class="x" aria-label="×" data-deld="${x.id}">✕</button></div>`}).join('');
 }
 
 function priceFor(ty){const c=car(),l=sorted(c).filter(x=>x.type===ty&&x.price>0).pop();const p=c.prices[ty];return p>0?p:(l?l.price:'')}
@@ -347,6 +485,7 @@ function renderMore(){
  $('clist').innerHTML=S.cars.map(c=>`<div class="item"><div><b>${esc(c.name||t('myCar'))}</b>${c.id===S.cur?' <span class="oct">●</span>':''}<small>${c.fills.length} ${t('fills')}</small></div>${S.cars.length>1?`<button class="x" aria-label="×" data-delc="${c.id}">✕</button>`:''}</div>`).join('');
 }
 function renderAll(){
+ applyTheme();
  document.documentElement.lang=S.lang;document.documentElement.dir=S.lang==='ar'?'rtl':'ltr';
  document.querySelectorAll('[data-i]').forEach(e=>e.textContent=t(e.dataset.i));
  $('lang').value=S.lang;$('note').placeholder=t('notePh');$('news').href='mailto:ahmedhesham1197@gmail.com?subject='+encodeURIComponent(t('newsSub'))+'&body='+encodeURIComponent(t('newsBody'));$('dn').placeholder=t('dn');$('carnm').placeholder=t('carNm');
@@ -358,8 +497,17 @@ function renderAll(){
  {const o=cur(car());$('lastodo').textContent=o?`${t('lastOdo')}: ${f(o,0)} ${t('km')}`:''}
 }
 function show(x){
+ const order=['home','add','svc','more'];
+ const prev=order.findIndex(k=>{const e=$('t-'+k);return e&&e.classList.contains('on')});
+ const next=order.indexOf(x);
  document.querySelectorAll('.tab').forEach(e=>e.classList.toggle('on',e.id==='t-'+x));
  document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-selected',b.dataset.t===x));
+ const el=$('t-'+x);
+ if(el&&prev>=0&&prev!==next){
+  const rtl=document.documentElement.dir==='rtl',d=(next>prev?1:-1)*(rtl?-1:1);
+  el.style.setProperty('--tx',(d*10)+'px');
+  el.classList.remove('anim');void el.offsetWidth;el.classList.add('anim');
+ }
  scrollTo(0,0);
 }
 function twice(key,btn,fn){
@@ -370,6 +518,7 @@ function twice(key,btn,fn){
 
 document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>show(b.dataset.t));
 $('lang').onchange=e=>{S.lang=e.target.value;save();renderAll()};
+$('thm').onclick=()=>{const m=themeMode(),n=m==='auto'?'dark':m==='dark'?'light':'auto';try{localStorage.setItem(THEME_KEY,n)}catch(e){}applyTheme()};
 $('carsel').onchange=e=>{S.cur=+e.target.value;save();renderAll()};
 $('oil').onchange=e=>{car().oil=e.target.value;save();renderSvc();renderHome()};
 $('dadd').onclick=()=>{const n=$('dn').value.trim(),d=$('dd').value;if(!n||!d)return;car().docs.push({id:Date.now(),name:n,date:d});$('dn').value='';$('dd').value='';save();renderSvc();renderHome()};
@@ -379,8 +528,18 @@ $('carren').onclick=()=>{const n=$('carnm').value.trim();if(!n)return;car().name
 $('cp').onclick=async()=>{const b=$('bk');b.value=JSON.stringify(S);let ok=false;try{await navigator.clipboard.writeText(b.value);ok=true}catch(e){try{b.hidden=false;b.select();ok=document.execCommand('copy');if(ok)b.hidden=true}catch(e2){}}$('cp').textContent=ok?t('copied'):t('copyFail');setTimeout(()=>{$('cp').textContent=t('copy')},ok?1800:4000)};
 $('cpm').onclick=async()=>{try{await navigator.clipboard.writeText('ahmedhesham1197@gmail.com');$('cpm').textContent=t('copied')}catch(e){}setTimeout(()=>$('cpm').textContent=t('cpm'),1800)};
 $('rst').onclick=()=>{
- twice('rst',$('rst'),()=>{try{const o=JSON.parse($('imp').value);if(!o||!Array.isArray(o.cars)||!o.cars.length)throw 0;S=o;norm();save();$('imp').value='';renderAll();$('bmsg').textContent=t('ok')}catch(e){renderAll();$('bmsg').textContent=t('bad')}});
+ twice('rst',$('rst'),()=>{const ok=applyRestore($('imp').value);if(ok)$('imp').value='';renderAll();$('bmsg').textContent=ok?t('ok'):t('bad')});
 };
+$('bdl').onclick=()=>{const ok=downloadFile('litro-backup-'+iso(new Date())+'.json',JSON.stringify(S),'application/json');$('bmsg').textContent=ok?'':t('copyFail')};
+$('bin').onclick=()=>$('bfile').click();
+$('bfile').onchange=e=>{
+ const f=e.target.files&&e.target.files[0];if(!f)return;
+ const rd=new FileReader();
+ rd.onload=()=>{const ok=applyRestore(String(rd.result||''));if(ok)$('imp').value='';renderAll();$('bmsg').textContent=ok?t('ok'):t('bad');e.target.value=''};
+ rd.onerror=()=>{$('bmsg').textContent=t('bad');e.target.value=''};
+ rd.readAsText(f,'utf-8');
+};
+$('csv').onclick=()=>{const ok=downloadFile('litro-data-'+iso(new Date())+'.csv','\ufeff'+csvBuild(),'text/csv;charset=utf-8');$('bmsg').textContent=ok?'':t('copyFail')};
 let lastEd='lit';
 const rnd=(n,d)=>Math.round(n*10**d)/10**d;
 function syncAmt(){const p=num($('price').value),l=num($('lit').value),a=num($('amt').value);
@@ -395,30 +554,37 @@ function startEdit(id){
  const c=car(),x=c.fills.find(q=>String(q.id)===String(id));if(!x)return;
  editId=x.id;c.type=x.type;renderChips();
  $('date').value=x.date;$('odo').value=x.odo;$('lit').value=x.lit;$('price').value=x.price;$('full').checked=x.full!==false;$('note').value=x.note||'';
- $('err').textContent='';lastEd='lit';syncAmt();setEditUI();show('add');
+ fbClear();lastEd='lit';syncAmt();setEditUI();show('add');
 }
 function setEditUI(){$('same').style.display=editId||!car().fills.length?'none':'';$('save').textContent=editId?t('saveEdit'):t('save');$('cancelEdit').style.display=editId?'':'none';$('etitle').style.display=editId?'':'none'}
 function endEdit(){editId=null;$('amt').value='';$('odo').value='';$('lit').value='';$('note').value='';$('full').checked=true;$('date').value=today();$('price').value=priceFor(car().type);setEditUI()}
 $('cancelEdit').onclick=()=>{endEdit();show('home')};
+function fbClear(){['fodo','flit'].forEach(k=>{const el=$(k);if(el){el.hidden=true;el.textContent='';el.className='fb'}})}
+function fbShow(k,msg,bad){const el=$(k);if(!el)return;el.className='fb'+(bad?' bad':'');el.textContent=msg;el.hidden=false}
+['odo','lit'].forEach(k=>{const el=$(k);if(el)el.addEventListener('input',()=>{const b=$('f'+k);if(b){b.hidden=true;b.textContent='';b.className='fb'}})});
 $('save').onclick=()=>{
- const c=car(),date=$('date').value||today(),odo=num($('odo').value),lit=num($('lit').value),e=$('err');
+ const c=car(),date=$('date').value||today(),odo=num($('odo').value),lit=num($('lit').value);
  let price=num($('price').value);const amt=num($('amt').value);
- const miss=[];if(!(odo>0))miss.push(t('fOdo'));if(!(lit>0))miss.push(t('fLit'));
- if(miss.length){e.textContent=t('miss')+miss.join(t('and'));return}
+ fbClear();
+ let bad=false;
+ if(!(odo>0)){fbShow('fodo',t('miss')+t('fOdo'));bad=true}
+ if(!(lit>0)){fbShow('flit',t('miss')+t('fLit'));bad=true}
+ if(bad)return;
  if(!(price>0)&&amt>0&&lit>0)price=rnd(amt/lit,3);
  if(!(price>0))price=0;
  const last=sorted(c).pop();
- if(c.fills.some(x=>x.odo===odo&&x.id!==editId)){e.textContent=t('e2');return}
- if(!editId&&last&&odo<last.odo&&date>=last.date&&!odoWarn){odoWarn=true;e.textContent='⚠️ '+t('e3w').replace('{o}',f(odo,0)).replace('{l}',f(last.odo,0));return}
+ if(c.fills.some(x=>x.odo===odo&&x.id!==editId)){fbShow('fodo',t('e2'),true);return}
+ if(!editId&&last&&odo<last.odo&&date>=last.date&&!odoWarn){odoWarn=true;fbShow('fodo','⚠️ '+t('e3w').replace('{o}',f(odo,0)).replace('{l}',f(last.odo,0)));return}
  const snap=JSON.stringify(S);
  if(editId){const z=c.fills.find(q=>q.id===editId);if(z)Object.assign(z,{date,odo,lit,price,type:c.type,full:$('full').checked,note:$('note').value.trim()})}else{c.fills.push({id:Date.now(),date,odo,lit,price,type:c.type,full:$('full').checked,note:$('note').value.trim()})}if(price>0)c.prices[c.type]=price;
- if(!save()){S=JSON.parse(snap);norm();e.textContent=t('eSave');return}
+ if(!save()){S=JSON.parse(snap);norm();fbShow('fodo',t('eSave'),true);return}
  odoWarn=false;
- e.textContent='';$('odo').value='';$('lit').value='';$('amt').value='';$('note').value='';$('full').checked=true;editId=null;$('date').value=today();
+ fbClear();$('odo').value='';$('lit').value='';$('amt').value='';$('note').value='';$('full').checked=true;editId=null;$('date').value=today();
  renderAll();show('home');
 };
 document.addEventListener('click',e=>{
  const g=s=>e.target.closest(s),c=car();let x;
+ if(x=g('[data-ics]')){icsClick(x.dataset.ics);return}
  if(x=g('[data-ne]')){ed=x.dataset.ne;renderHome();renderSvc();const i=$('ni');if(i){i.focus();i.setSelectionRange(i.value.length,i.value.length)}return}
  if(x=g('[data-ns]')){const key=x.dataset.ns,k=key[0],id=key.slice(1),v=$('ni').value.trim();
   if(k==='f'){const z=c.fills.find(q=>String(q.id)===id);if(z)z.note=v}
@@ -445,6 +611,9 @@ document.addEventListener('keydown',e=>{
 $('date').value=today();
 renderAll();
 {const a=$('arc'),n=$('ndl');a.style.transition=n.style.transition='none';a.style.strokeDasharray='0 100';n.style.transform='rotate(135deg)';void a.getBoundingClientRect();a.style.transition=n.style.transition='';setTimeout(renderHome,250)}
+if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)){
+ addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').catch(()=>{})});
+}
 </script>
 </body>
 </html>
