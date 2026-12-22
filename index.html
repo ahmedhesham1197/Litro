@@ -81,6 +81,21 @@ nav button[aria-selected="true"]{color:#fff;font-weight:700;box-shadow:inset 0 -
 .alert.bad{background:var(--acc2);color:var(--acc);border-inline-start-color:var(--acc);cursor:auto;font-size:15px;line-height:1.5}
 .oknote{background:var(--card);border:1px solid var(--line);border-inline-start:4px solid var(--ok);border-radius:10px;padding:12px 14px;margin-bottom:10px;font-size:15px;line-height:1.55;font-weight:600;cursor:pointer}
 .oknote[hidden]{display:none}
+.bgt{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+.bgt small{color:var(--mute);font-size:14px}
+.bgt b{font-size:21px;line-height:1.3}
+.bbar{height:12px;background:var(--line);border-radius:6px;overflow:hidden;margin:10px 0 8px;transform:skewX(-12deg)}
+.bbar i{display:block;height:100%;background:var(--ok);transition:width .4s}
+.bbar.warn i{background:var(--warn)}
+.bbar.over i{background:var(--acc)}
+.brow{display:flex;justify-content:space-between;gap:10px;font-size:14px;color:var(--mute)}
+.brow b{color:var(--ink)}
+.brow.over,.brow.over b{color:var(--acc);font-weight:700}
+.calc{margin-top:12px;font-size:15px;line-height:1.6}
+.calc .big{font-size:28px;font-weight:700;line-height:1.2}
+.calc .big em{font-style:normal;font-size:14px;color:var(--mute);font-weight:600;margin-inline-start:5px}
+.calc .ln{color:var(--mute);font-size:14px;margin-top:3px}
+.chip.sm{font-size:14px;padding:10px 2px;transform:none;font-weight:700;white-space:nowrap}
 .note{margin-top:4px;font-size:14px;line-height:1.5;background:var(--field);border-inline-start:3px solid var(--acc);padding:4px 10px;cursor:pointer;word-break:break-word;font-weight:500}
 .addn{font:inherit;font-size:13px;color:var(--acc);background:none;border:0;padding:2px 0;cursor:pointer}
 .nb{display:flex;gap:6px;margin-top:6px}.nb input{padding:6px 10px;font-size:15px}
@@ -184,6 +199,7 @@ body.prtopen nav{display:none}
 <section class="tab on" id="t-home">
  <div id="editnote" class="oknote" role="status" hidden></div>
  <div class="card top2" id="top2"></div>
+ <div class="card" id="budget" style="display:none"></div>
  <div class="card run" id="run"></div>
  <div id="alert"></div>
  <div id="pcnudge"></div>
@@ -254,11 +270,32 @@ body.prtopen nav{display:none}
  <div class="card" id="plist"></div>
 </section>
 
+<section class="tab" id="t-trip">
+ <h2 data-i="tTripH"></h2>
+ <div class="card">
+  <label for="tcalc" data-i="calcL"></label>
+  <input id="tcalc" type="text" inputmode="decimal" autocomplete="off">
+  <div class="calc" id="calcOut"></div>
+ </div>
+ <h2 data-i="tripLogH"></h2>
+ <div class="card">
+  <div class="lab" id="triptot"></div>
+  <div id="triplist"></div>
+  <label for="tdate" data-i="date"></label><input id="tdate" type="date">
+  <label for="tlabel" data-i="tripLbl"></label><input id="tlabel" maxlength="40">
+  <div><label for="tkm" data-i="tripKm"></label><input id="tkm" type="text" inputmode="decimal" autocomplete="off"><div class="fb" id="tfb" role="alert" hidden></div></div>
+  <label data-i="tripTag"></label><div class="chips" id="ttags" role="radiogroup"></div>
+  <button class="btn" id="tadd" data-i="tripAdd"></button>
+  <button class="btn s" id="tcancel" style="display:none;margin-top:10px;background:var(--ink);color:var(--bg)" data-i="cancel"></button>
+ </div>
+</section>
+
 <section class="tab" id="t-more">
  <h2 data-i="cars"></h2>
  <div class="card"><div id="clist"></div>
   <label for="carnm" data-i="carNm"></label><input id="carnm" maxlength="30">
   <label for="cartank" data-i="tank"></label><input id="cartank" type="text" inputmode="decimal" autocomplete="off">
+  <label for="carbud" data-i="budL"></label><input id="carbud" type="text" inputmode="decimal" autocomplete="off">
   <div class="inl" style="margin-top:10px"><button class="btn s" id="caradd" data-i="addCar"></button><button class="btn s" id="carren" data-i="ren" style="background:var(--ink);color:var(--bg)"></button></div></div>
  <h2 data-i="shops"></h2>
  <div class="card"><p class="h" data-i="shopsH"></p>
@@ -300,6 +337,7 @@ body.prtopen nav{display:none}
  <button role="tab" data-t="home" aria-selected="true" data-i="tHome"></button>
  <button role="tab" data-t="add" aria-selected="false" data-i="tAdd"></button>
  <button role="tab" data-t="svc" aria-selected="false" data-i="tSvc"></button>
+ <button role="tab" data-t="trip" aria-selected="false" data-i="tTrip"></button>
  <button role="tab" data-t="more" aria-selected="false" data-i="tMore"></button>
 </nav>
 
@@ -309,7 +347,7 @@ const T={
 ar:{sub:'متابع البنزين والصيانة',avg:'متوسط الاستهلاك',u100:'لتر / ١٠٠ كم',kpl:'اللتر بيمشّيك',cpk:'تكلفة الكيلو',mL:'استهلاك الشهر ده',mC:'فلوس الشهر ده',dKm:'المسافة يوميًا',dL:'البنزين يوميًا',dC:'الصرف يوميًا',tot:'إجمالي المسافة',km:'كم',l:'لتر',eg:'جنيه',byType:'حسب نوع البنزين',recent:'آخر التفويلات',none:'لسه مفيش تفويلات. ضيف أول تفويلة من «تفويلة جديدة».',noType:'محتاج تفويلتين كاملتين عشان نحسب.',tHome:'الملخص',tAdd:'تفويلة جديدة',tSvc:'الصيانة',tMore:'المزيد',fuel:'نوع البنزين',date:'التاريخ',odo:'قراءة العداد (كم)',lit:'عدد اللترات',price:'سعر اللتر (جنيه)',full:'التانك اتملا لآخره',part:'تفويلة جزئية (مش بتدخل في الحساب لحد التفويلة الكاملة الجاية)',save:'حفظ التفويلة',hint:'أول تفويلة بتتحسب نقطة بداية. وبعدها لو مملتش التانك لآخره شيل العلامة، والحساب هيفضل دقيق.',e1:'اكتب قراءة العداد وعدد اللترات وسعر اللتر.',e2:'في تفويلة مسجلة بنفس قراءة العداد دي.',e3:'قراءة العداد أقل من آخر تفويلة. راجع الرقم.',first:'التفويلة الأولى (نقطة البداية)',per:'ل/١٠٠ كم',del:'تأكيد؟',next:'الصيانة الجاية',svc:'صيانة',left:'باقي',over:'مستحقة من',needFill:'سجّل تفويلة عشان نعرف عدادك الحالي',all:'خلّصت كل صيانات الـ ١٢٠ ألف كم 👏',done:'تمت',due:'مستحقة',nx:'الجاية',undo:'اضغط للتراجع',tap:'اضغط لما تعملها',fills:'تفويلات',loc:'ar-EG',en:'EN',note:'ملاحظة (اختياري)',notePh:'اكتب ملاحظتك هنا...',addNote:'+ ملاحظة',saveN:'حفظ',cost:'التكلفة (جنيه)',addSvc:'+ ملاحظة / تكلفة',markPast:'علّم كل الصيانات اللي عدّت كمنجزة',svcTot:'إجمالي مصاريف الصيانة',c1:'الاستهلاك (ل/١٠٠ كم)',c2:'مصاريف البنزين شهريًا (جنيه)',noChart:'سجّل تفويلتين كاملتين عشان الرسم يظهر.',rem:'التجديدات والمواعيد',oil:'آخر تغيير زيت',oilH:'هنفكّرك بعد ٦ شهور من التاريخ ده.',oilT:'تغيير الزيت (٦ شهور)',dn:'اسم التجديد (رخصة، تأمين...)',pre:'رخصة العربية,تأمين,فحص فني,رخصة القيادة',add:'إضافة',days:'يوم',dLeft:'باقي',dOver:'متأخر',bak:'نسخة احتياطية',bakH:'دوس «نسخ» واحتفظ بالنسخة في ملاحظاتك أو ابعتها لنفسك على واتساب. لو غيّرت الموبايل أو مسحت بيانات المتصفح، الصقه في الخانة اللي تحت.',copy:'نسخ',copied:'اتنسخ ✓',paste:'الصق النسخة هنا',rst:'استرجاع',bad:'النص ده مش نسخة صالحة.',ok:'اتسترجعت البيانات ✓',cars:'العربيات',carNm:'اسم العربية',addCar:'عربية جديدة',ren:'تغيير اسم الحالية',myCar:'عربيتي',inst:'تثبيته على الموبايل',instH:'آيفون: من Safari دوس على زرار المشاركة ثم «إضافة إلى الشاشة الرئيسية». أندرويد: من قائمة Chrome اختار «تثبيت التطبيق» أو «إضافة إلى الشاشة الرئيسية». هيظهر بأيقونة زي أي تطبيق.',app:'ليترو',editing:'بتعدّل تفويلة مسجّلة',saveEdit:'حفظ التعديل',cancel:'إلغاء',odoT:'عداد العربية (كم)',i1:'🛣️ المسافة الكلية',i2:'⛽ إجمالي اللترات',i3:'💰 إجمالي الصرف',i4:'🧾 عدد التفويلات',i5:'🏆 أفضل استهلاك (ل/١٠٠)',i6:'📅 من آخر تفويلة',same:'↻ زي آخر مرة',amt:'دفعت كام؟ (اختياري)',amtH:'اكتب المبلغ وهنحسب اللترات من سعر اللتر.',lastOdo:'آخر قراءة',news:'خليك على اطلاع',newsH:'عايز تعرف أول بأول لما ننزّل ميزات جديدة؟ اشترك بإيميلك (اختياري).',newsBtn:'اشترك في التحديثات',newsP:'هيفتحلك رسالة جاهزة، ولو بعتّها يبقى إنت وافقت إننا نبعتلك أخبار التطبيق على إيميلك، وتقدر تطلب الإلغاء في أي وقت. لو مبعتّهاش، مفيش حاجة بتتسجل.',newsSub:'اشتراك في تحديثات ليترو',newsBody:'أوافق على استلام أخبار وتحديثات تطبيق ليترو على هذا الإيميل.',sup:'الدعم الفني',supH:'عندك مشكلة أو اقتراح؟ ابعتلنا على الإيميل وهنرد عليك.',supBtn:'مراسلة الدعم',cpm:'نسخ الإيميل',priv:'كل بياناتك محفوظة على جهازك فقط، ومبنجمعش أي معلومات عنك إلا لو اشتركت بنفسك في التحديثات.',foot:'ليترو · الإصدار ١٫٠ 🏁',copyFail:'النسخ التلقائي مش شغال، انسخ النص اللي ظهر يدويًا',insSame:'استهلاكك ثابت تقريبًا 👌',insMore:'آخر تفويلة استهلكت {p}٪ أكتر من متوسطك ⚠️',insLess:'آخر تفويلة استهلكت {p}٪ أقل من متوسطك 🔥',dnFull:'المسافة الكلية = من أول تفويلة ({a} كم) لآخر تفويلة ({b} كم). تعديل تفويلة قديمة بيغيّر حساب استهلاك الفترة اللي بعدها، مش المسافة الكلية.',dnPart:'المسافة الكلية من أول تفويلة ({a} كم) لآخر تفويلة. آخر تفويلة جزئية، فحساب الاستهلاك واقف عند آخر تفويلة كاملة ({c} كم)، و{d} كم لسه مش داخلة في المتوسط.',dnOne:'سجّل تفويلة تانية عشان نحسب المسافة الكلية.',enSaved:'اتحفظ التعديل ✓',enSpan:'المسافة الكلية بقت {n} كم (كانت {o} كم).',enSpanSame:'المسافة الكلية زي ما هي ({o} كم) — لأنها من أول تفويلة لآخر تفويلة، فتعديل تفويلة قديمة بيغيّر استهلاك الفترة اللي بعدها بس.',enAvg:'والمتوسط بقى {n} ل/١٠٠ كم (كان {o}).',},
 en:{sub:'Fuel & service tracker',avg:'Average consumption',u100:'L / 100 km',kpl:'Km per litre',cpk:'Cost per km',mL:'This month fuel',mC:'This month spend',dKm:'Daily distance',dL:'Daily fuel',dC:'Daily spend',tot:'Total distance',km:'km',l:'L',eg:'EGP',byType:'By fuel type',recent:'Recent fill-ups',none:'No fill-ups yet. Add your first one from “New fill-up”.',noType:'Needs two full fill-ups to calculate.',tHome:'Overview',tAdd:'New fill-up',tSvc:'Service',tMore:'More',fuel:'Fuel type',date:'Date',odo:'Odometer (km)',lit:'Litres',price:'Price per litre (EGP)',full:'Tank filled to full',part:'Partial fill-up (counted at the next full fill-up)',save:'Save fill-up',hint:'Your first fill-up is the starting point. After that, untick the box if you did not fill to full and results stay accurate.',e1:'Enter odometer, litres and price per litre.',e2:'A fill-up with this odometer reading already exists.',e3:'Odometer is lower than your last fill-up. Check the number.',first:'First fill-up (starting point)',per:'L/100 km',del:'Confirm?',next:'Next service',svc:'Service at',left:'left',over:'overdue by',needFill:'Log a fill-up so we know your odometer',all:'All services up to 120,000 km are done 👏',done:'Done',due:'Due',nx:'Next',undo:'Tap to undo',tap:'Tap when done',fills:'fill-ups',loc:'en-US',en:'عربي',note:'Note (optional)',notePh:'Write your note here...',addNote:'+ Add note',saveN:'Save',cost:'Cost (EGP)',addSvc:'+ Note / cost',markPast:'Mark all passed services as done',svcTot:'Total service spend',c1:'Consumption (L/100 km)',c2:'Monthly fuel spend (EGP)',noChart:'Log two full fill-ups to see the chart.',rem:'Renewals & reminders',oil:'Last oil change',oilH:'We remind you 6 months after this date.',oilT:'Oil change (6 months)',dn:'Renewal name (licence, insurance...)',pre:'Car licence,Insurance,Inspection,Driving licence',add:'Add',days:'days',dLeft:'in',dOver:'overdue',bak:'Backup',bakH:'Tap Copy and keep the backup in your notes or send it to yourself. If you change phones or clear browser data, paste it in the box below.',copy:'Copy',copied:'Copied ✓',paste:'Paste a backup here',rst:'Restore',bad:'This text is not a valid backup.',ok:'Data restored ✓',cars:'Cars',carNm:'Car name',addCar:'New car',ren:'Rename current',myCar:'My car',inst:'Install on your phone',instH:'iPhone: in Safari tap Share, then “Add to Home Screen”. Android: in Chrome menu choose “Install app” or “Add to Home screen”. It gets an icon like any app.',app:'LITRO',editing:'Editing a saved fill-up',saveEdit:'Save changes',cancel:'Cancel',odoT:'Car odometer (km)',i1:'🛣️ Total distance',i2:'⛽ Total litres',i3:'💰 Total spend',i4:'🧾 Fill-ups',i5:'🏆 Best (L/100)',i6:'📅 Since last fill',same:'↻ Same as last time',amt:'Amount paid (optional)',amtH:'Enter the amount and litres are calculated from the price.',lastOdo:'Last reading',news:'Stay in the loop',newsH:'Want to hear first when new features arrive? Subscribe with your email (optional).',newsBtn:'Subscribe to updates',newsP:'This opens a ready email. If you send it, you agree we may email you app news, and you can ask to unsubscribe anytime. If you do not send it, nothing is recorded.',newsSub:'Litro updates subscription',newsBody:'I agree to receive Litro news and updates at this email address.',sup:'Support',supH:'Have a problem or a suggestion? Email us and we will reply.',supBtn:'Email support',cpm:'Copy email',priv:'All your data stays on your device only. We collect nothing about you unless you choose to subscribe to updates.',foot:'Litro · v1.0 🏁',copyFail:'Auto-copy is blocked, please copy the text shown',insSame:'Your consumption is steady 👌',insMore:'Last fill-up used {p}% more than your average ⚠️',insLess:'Last fill-up used {p}% less than your average 🔥',dnFull:'Total distance runs from your first fill-up ({a} km) to your latest ({b} km). Editing an older fill-up changes that period’s consumption, not the total.',dnPart:'Total distance runs from your first fill-up ({a} km) to the latest one. The last fill-up is partial, so consumption is counted up to the last full fill-up ({c} km) and {d} km are not in the average yet.',dnOne:'Log a second fill-up to see total distance.',enSaved:'Edit saved ✓',enSpan:'Total distance is now {n} km (was {o} km).',enSpanSame:'Total distance is unchanged ({o} km) — it runs from your first fill-up to your latest, so editing an older fill-up only changes that period’s consumption.',enAvg:'Average is now {n} L/100 km (was {o}).'}
 };
-const newCar=(id,name)=>({id,name,fills:[],done:[],notes:{},costs:{},prices:{},type:92,docs:[],oil:'',parts:{},tank:0,jobs:[]});
+const newCar=(id,name)=>({id,name,fills:[],done:[],notes:{},costs:{},prices:{},type:92,docs:[],oil:'',parts:{},tank:0,jobs:[],budget:0,trips:[]});
 Object.assign(T.ar,{tParts:'القطع',partsH:'دي متوسطات عامة مش قاعدة ثابتة. دليل عربيتك هو المرجع، والتراب والزحمة في مصر ممكن يقلّلوا المدة. دوس «اتغيّرت دلوقتي» أو حدد الكيلومتر، والتطبيق يقولك الجاي إمتى.',every:'كل',lastCh:'آخر تغيير',nextFrom:'الجاي من',chNow:'✓ اتغيّرت دلوقتي',chAt:'✎ عند كم؟',soon:'قربت'});
 Object.assign(T.en,{tParts:'Parts',partsH:'These are general averages, not fixed rules. Your car manual is the reference, and dust and heavy traffic can shorten them. Tap “Changed now” or set the km and Litro tells you when the next one is due.',every:'Every',lastCh:'Last changed',nextFrom:'Next from',chNow:'✓ Changed now',chAt:'✎ At km…',soon:'Soon'});
 Object.assign(T,{es:{sub:'Control de combustible y mantenimiento',avg:'Consumo medio',u100:'L / 100 km',kpl:'Km por litro',cpk:'Coste por km',mL:'Combustible este mes',mC:'Gasto este mes',dKm:'Distancia diaria',dL:'Combustible diario',dC:'Gasto diario',tot:'Distancia total',km:'km',l:'L',eg:'EGP',byType:'Por tipo de combustible',recent:'Últimos repostajes',none:'Aún no hay repostajes. Añade el primero en «Nuevo repostaje».',noType:'Se necesitan dos repostajes completos.',tHome:'Resumen',tAdd:'Nuevo repostaje',tSvc:'Servicio',tMore:'Más',tParts:'Piezas',fuel:'Tipo de combustible',date:'Fecha',odo:'Cuentakilómetros (km)',lit:'Litros',price:'Precio por litro (EGP)',full:'Depósito lleno',part:'Repostaje parcial (se cuenta en el siguiente completo)',save:'Guardar repostaje',hint:'El primer repostaje es el punto de partida. Después, desmarca la casilla si no llenaste el depósito.',e1:'Introduce km, litros y precio por litro.',e2:'Ya existe un repostaje con ese kilometraje.',e3:'El kilometraje es menor que el del último repostaje. Revísalo.',first:'Primer repostaje (punto de partida)',per:'L/100 km',del:'¿Confirmar?',next:'Próximo servicio',svc:'Servicio a los',left:'faltan',over:'vencido hace',needFill:'Registra un repostaje para conocer tu kilometraje',all:'Todos los servicios hasta 120.000 km hechos 👏',done:'Hecho',due:'Toca',nx:'Siguiente',undo:'Toca para deshacer',tap:'Toca cuando esté hecho',fills:'repostajes',loc:'es-ES',note:'Nota (opcional)',notePh:'Escribe tu nota aquí...',addNote:'+ Añadir nota',saveN:'Guardar',cost:'Coste (EGP)',addSvc:'+ Nota / coste',markPast:'Marcar como hechos los servicios pasados',svcTot:'Gasto total en servicios',c1:'Consumo (L/100 km)',c2:'Gasto mensual en combustible (EGP)',noChart:'Registra dos repostajes completos para ver el gráfico.',rem:'Renovaciones y recordatorios',oil:'Último cambio de aceite',oilH:'Te avisamos 6 meses después de esta fecha.',oilT:'Cambio de aceite (6 meses)',dn:'Nombre (permiso, seguro...)',pre:'Permiso de circulación,Seguro,ITV,Carnet de conducir',add:'Añadir',days:'días',dLeft:'en',dOver:'vencido hace',bak:'Copia de seguridad',bakH:'Pulsa «Copiar» y guarda la copia en tus notas o envíatela. Si cambias de móvil, pégala abajo.',copy:'Copiar',copied:'Copiado ✓',paste:'Pega aquí una copia',rst:'Restaurar',bad:'Este texto no es una copia válida.',ok:'Datos restaurados ✓',cars:'Coches',carNm:'Nombre del coche',addCar:'Nuevo coche',ren:'Renombrar el actual',myCar:'Mi coche',inst:'Instalar en el móvil',instH:'iPhone: en Safari pulsa Compartir y «Añadir a pantalla de inicio». Android: en el menú de Chrome elige «Instalar app».',app:'LITRO',news:'Mantente al día',newsH:'¿Quieres enterarte de las novedades? Suscríbete con tu correo (opcional).',newsBtn:'Suscribirme',newsP:'Se abrirá un correo listo. Si lo envías, aceptas recibir novedades y puedes pedir la baja cuando quieras. Si no lo envías, no se guarda nada.',newsSub:'Suscripción a novedades de Litro',newsBody:'Acepto recibir novedades de Litro en este correo.',sup:'Soporte',supH:'¿Problema o sugerencia? Escríbenos y te respondemos.',supBtn:'Escribir a soporte',cpm:'Copiar correo',priv:'Tus datos se quedan solo en tu dispositivo. No recopilamos nada sobre ti, salvo que te suscribas tú.',foot:'Litro · v1.0 🏁',insSame:'Tu consumo es estable 👌',insMore:'El último repostaje consumió un {p}% más que tu media ⚠️',insLess:'El último repostaje consumió un {p}% menos que tu media 🔥',copyFail:'La copia automática está bloqueada, copia el texto mostrado',editing:'Editando un repostaje guardado',saveEdit:'Guardar cambios',cancel:'Cancelar',same:'↻ Igual que la última vez',amt:'Importe pagado (opcional)',amtH:'Escribe el importe y calculamos los litros con el precio.',lastOdo:'Última lectura',odoT:'Cuentakilómetros (km)',i1:'🛣️ Distancia registrada',i2:'⛽ Litros totales',i3:'💰 Gasto total',i4:'🧾 Repostajes',i5:'🏆 Mejor (L/100)',i6:'📅 Desde el último',partsH:'Son promedios generales, no reglas fijas. El manual de tu coche es la referencia; el polvo y el tráfico pueden acortarlos. Pulsa «Cambiado ahora» o indica los km y Litro te avisa del siguiente.',every:'Cada',lastCh:'Último cambio',nextFrom:'Próximo desde',chNow:'✓ Cambiado ahora',chAt:'✎ A los km…',soon:'Pronto'},
@@ -593,10 +631,21 @@ function csvBuild(){
   [...(c.jobs||[])].sort((a,b)=>a.date<b.date?-1:1).forEach(x=>rows.push(row([x.date,x.shop||'',x.what||'',x.cost>0?num(x.cost):'',x.note||''])));
  });
  rows.push('');
+ rows.push(head(ar?['التاريخ','المشوار','المسافة (كم)','النوع','التكلفة']:['Date','Trip','Distance (km)','Tag','Cost']));
+ S.cars.forEach(c=>{
+  const row=a=>(multi?[c.name||(ar?'عربيتي':'My car'),...a]:a).map(cell).join(',');
+  const b=tripBasis(c);
+  [...(c.trips||[])].sort((a,z)=>a.date<z.date?-1:1).forEach(x=>{
+   const km=+x.km||0;
+   rows.push(row([x.date,x.label||'',num(km),x.tag==='work'?(ar?'شغل':'Work'):x.tag==='personal'?(ar?'شخصي':'Personal'):'',b?num(Math.round(km*b.cpk*100)/100):'']));
+  });
+ });
+ rows.push('');
  rows.push(head(ar?['الاسم','التليفون','اللينك','النوع','ملاحظة']:['Name','Phone','Link','Type','Note']));
  (S.shops||[]).forEach(s=>rows.push([s.name||'',s.phone||'',s.url||'',ar?(t('cat_'+(SHOP_CATS.includes(s.cat)?s.cat:'misc'))):s.cat||'',s.note||''].map(cell).join(',')));
  rows.push('');
  rows.push((ar?'سعة التانك (لتر)':'Tank capacity (litres)')+','+(S.cars.map(c=>c.tank||'').join('|')));
+ rows.push((ar?'ميزانية الشهر (جنيه)':'Monthly budget (EGP)')+','+(S.cars.map(c=>c.budget||'').join('|')));
  return rows.join('\r\n')+'\r\n';
 }
 const SHOP_CATS=['parts','shop','fuel','misc'];
@@ -746,6 +795,10 @@ function load(){
  try{const o=JSON.parse(localStorage.getItem('fuel-tracker-v2')||'null');if(o)return{lang:o.lang||'ar',cur:1,cars:[Object.assign(newCar(1,''),{fills:o.fills||[],done:o.done||[],notes:o.notes||{},costs:o.costs||{},prices:o.prices||{},type:o.type||92})]}}catch(e){}
  return{lang:'ar',cur:1,cars:[newCar(1,'')]}
 }
+Object.assign(T.ar,{tTrip:'مشاوير',tTripH:'حاسبة المشوار',calcL:'المسافة اللي هتمشيها (كم)',calcHint:'اكتب المسافة وهقولك التكلفة على أساس أرقامك إنت.',calcNeed:'محتاج تفويلتين كاملتين على الأقل عشان أعرف تكلفة الكيلو. سجّل تفويلة كاملة وارجع.',calcLit:'اللترات المتوقّعة: {l} لتر',calcFuel:'يعني بنزين بـ {v} جنيه بسعر اللتر الحالي',calcBasisAll:'على أساس {c} جنيه/كم (بنزين + صيانة + تجديدات + ورش) من {d} كم متتبّعة، وبمتوسط استهلاكك {l} ل/١٠٠ كم.',calcBasisFuel:'على أساس تكلفة البنزين لوحدها {c} جنيه/كم من {d} كم متتبّعة — لسه مفيش مسافة كفاية لحساب الصيانة.',tripLogH:'سجل المشاوير',tripMonth:'مشاوير الشهر',trips:'مشاوير',tripOne:'مشوار واحد',tripLbl:'المشوار (من فين لفين أو الغرض)',tripKm:'المسافة (كم)',tripTag:'النوع',tagWork:'شغل',tagPersonal:'شخصي',tagNone:'من غير',tripAdd:'إضافة مشوار',tripNone:'لسه مفيش مشاوير مسجّلة.',tripMissKm:'اكتب مسافة المشوار.',tripMissLbl:'اكتب اسم أو غرض المشوار.',budL:'ميزانية الشهر (جنيه)',budT:'ميزانية الشهر',budLeft:'باقي {v} جنيه',budOver:'زيادة {v} جنيه',budBasis:'بنزين {f} · تجديدات {r} · ورش {j} — مصاريف الصيانة بالكيلومتر من غير تاريخ فمش داخلة.'});
+Object.assign(T.en,{tTrip:'Trips',tTripH:'Trip cost',calcL:'Distance you will drive (km)',calcHint:'Type a distance and I will price it from your own numbers.',calcNeed:'Needs two full fill-ups before I can work out your cost per km. Log one and come back.',calcLit:'Fuel needed: {l} L',calcFuel:'that is {v} EGP of fuel at your current price',calcBasisAll:'Based on your real {c} EGP/km (fuel + service + renewals + workshops) over {d} km tracked, at your average {l} L/100 km.',calcBasisFuel:'Fuel alone at {c} EGP/km over {d} km tracked — not enough distance yet to include service.',tripLogH:'Trip log',tripMonth:'This month',trips:'trips',tripOne:'one trip',tripLbl:'Trip (from/to or purpose)',tripKm:'Distance (km)',tripTag:'Tag',tagWork:'Work',tagPersonal:'Personal',tagNone:'None',tripAdd:'Add trip',tripNone:'No trips logged yet.',tripMissKm:'Enter the trip distance.',tripMissLbl:'Give the trip a name or purpose.',budL:'Monthly budget (EGP)',budT:'Monthly budget',budLeft:'{v} EGP left',budOver:'{v} EGP over',budBasis:'Fuel {f} · renewals {r} · workshops {j} — per-km service costs have no date, so they are not in the month.'});
+Object.assign(T.es,{tTrip:'Viajes',tTripH:'Coste del viaje',calcL:'Distancia que vas a recorrer (km)',calcHint:'Escribe una distancia y te digo el coste con tus propios datos.',calcNeed:'Necesito dos repostajes completos para calcular tu coste por km. Registra uno y vuelve.',calcLit:'Combustible necesario: {l} L',calcFuel:'es decir, {v} EGP de combustible al precio actual',calcBasisAll:'Según tu coste real de {c} EGP/km (combustible + mantenimiento + trámites + talleres) en {d} km registrados, con tu media de {l} L/100 km.',calcBasisFuel:'Solo combustible: {c} EGP/km en {d} km registrados; aún no hay distancia suficiente para incluir el mantenimiento.',tripLogH:'Registro de viajes',tripMonth:'Este mes',trips:'viajes',tripOne:'un viaje',tripLbl:'Viaje (de dónde a dónde o para qué)',tripKm:'Distancia (km)',tripTag:'Tipo',tagWork:'Trabajo',tagPersonal:'Personal',tagNone:'Sin tipo',tripAdd:'Añadir viaje',tripNone:'Aún no hay viajes.',tripMissKm:'Escribe la distancia del viaje.',tripMissLbl:'Ponle nombre o motivo al viaje.',budL:'Presupuesto mensual (EGP)',budT:'Presupuesto del mes',budLeft:'Quedan {v} EGP',budOver:'{v} EGP por encima',budBasis:'Combustible {f} · trámites {r} · talleres {j} — el mantenimiento por km no tiene fecha, así que no entra en el mes.'});
+Object.assign(T.de,{tTrip:'Fahrten',tTripH:'Fahrtkosten',calcL:'Strecke, die du fährst (km)',calcHint:'Gib eine Strecke ein, dann rechne ich sie mit deinen eigenen Zahlen.',calcNeed:'Ich brauche zwei volle Tankungen, um deine Kosten pro km zu kennen. Trage eine ein und komm zurück.',calcLit:'Benötigter Kraftstoff: {l} L',calcFuel:'das sind {v} EGP Kraftstoff zum aktuellen Preis',calcBasisAll:'Auf Basis deiner echten {c} EGP/km (Kraftstoff + Wartung + Erneuerungen + Werkstätten) über {d} km, bei deinem Schnitt von {l} L/100 km.',calcBasisFuel:'Nur Kraftstoff: {c} EGP/km über {d} km — noch zu wenig Strecke, um die Wartung einzurechnen.',tripLogH:'Fahrtenbuch',tripMonth:'Diesen Monat',trips:'Fahrten',tripOne:'eine Fahrt',tripLbl:'Fahrt (von/bis oder Zweck)',tripKm:'Strecke (km)',tripTag:'Art',tagWork:'Arbeit',tagPersonal:'Privat',tagNone:'Ohne',tripAdd:'Fahrt hinzufügen',tripNone:'Noch keine Fahrten.',tripMissKm:'Gib die Strecke der Fahrt ein.',tripMissLbl:'Gib der Fahrt einen Namen oder Zweck.',budL:'Monatsbudget (EGP)',budT:'Monatsbudget',budLeft:'{v} EGP übrig',budOver:'{v} EGP darüber',budBasis:'Kraftstoff {f} · Erneuerungen {r} · Werkstätten {j} — Wartung nach km hat kein Datum und zählt daher nicht in den Monat.'});
 let S=load(),ed=null,pend=null,editId=null,odoWarn=false,editMsg='';
 function norm(){
  if(!S.cars||!S.cars.length)S.cars=[newCar(1,'')];
@@ -753,7 +806,10 @@ function norm(){
  S.cars.forEach(c=>c.fills.forEach(x=>{x.type=x.type||92;if(x.full===undefined)x.full=true}));
  S.shops=Array.isArray(S.shops)?S.shops:[];
  if(S.priceCheck&&typeof S.priceCheck!=='object')S.priceCheck=null;
- S.cars.forEach(c=>{if(!Array.isArray(c.jobs))c.jobs=[];c.docs.forEach(x=>{if(x.cost===undefined)x.cost=0})});
+ S.cars.forEach(c=>{if(!Array.isArray(c.jobs))c.jobs=[];c.docs.forEach(x=>{if(x.cost===undefined)x.cost=0});
+  if(!Array.isArray(c.trips))c.trips=[];
+  c.trips.forEach(x=>{x.km=+x.km||0;x.tag=x.tag==='work'||x.tag==='personal'?x.tag:'';x.label=x.label||''});
+  if(typeof c.budget!=='number'||!isFinite(c.budget)||c.budget<0)c.budget=0;});
  if(!S.cars.some(c=>c.id===S.cur))S.cur=S.cars[0].id;
  if(!T[S.lang])S.lang='ar';
 }
@@ -884,6 +940,7 @@ function renderHome(){
  const cells=[[t('kpl'),s?f(s.kpl):'—',t('km')],[t('cpk'),s?f(s.cpk,2):'—',t('eg')],[t('mL'),f(ml),t('l')],[t('mC'),f(mc,0),t('eg')],[t('dKm'),s?f(s.dist/s.days):'—',t('km')],[t('dL'),s?f(s.lit/s.days,2):'—',t('l')],[t('dC'),s?f(s.cost/s.days,0):'—',t('eg')],[t('tot'),L.length>1?f(span(c),0):'—',t('km')]];
  $('stats').innerHTML=cells.map(x=>`<div class="stat"><small>${x[0]}</small><b>${x[1]}</b><i>${x[2]}</i></div>`).join('');
  $('distnote').textContent=distNote(c);
+ renderBudget();
  {const en=$('editnote');if(en){if(editMsg){en.textContent=editMsg;en.hidden=false}else{en.textContent='';en.hidden=true}}}
  $('fcst').innerHTML=fcHTML(c,sg,s);
  const last=sg.slice(-10);
@@ -937,8 +994,72 @@ function pickType(ty){car().type=ty;renderChips();$('price').value=priceFor(ty);
 function renderMore(){
  $('bk').value=JSON.stringify(S);
  {const ct=$('cartank');if(ct)ct.value=car().tank>0?car().tank:''}
+ {const cb=$('carbud');if(cb)cb.value=car().budget>0?car().budget:''}
  $('clist').innerHTML=S.cars.map(c=>`<div class="item"><div><b>${esc(c.name||t('myCar'))}</b>${c.id===S.cur?' <span class="oct">●</span>':''}<small>${c.fills.length} ${t('fills')}</small></div>${S.cars.length>1?`<button class="x" aria-label="×" data-delc="${c.id}">✕</button>`:''}</div>`).join('');
 }
+
+let tripTag='',tripEditId=null;
+function tripBasis(c){
+ const sg=segs(c),s=stats(c,sg);
+ if(!s||!(s.dist>0)||!(s.l100>0))return null;
+ const fuel=c.fills.reduce((a,x)=>a+x.lit*x.price,0),svc=Object.values(c.costs).reduce((a,b)=>a+b,0);
+ const ren=c.docs.reduce((a,x)=>a+(x.cost||0),0),job=(c.jobs||[]).reduce((a,x)=>a+(x.cost||0),0);
+ const dist=span(c);
+ if(dist>=300)return{cpk:(fuel+svc+ren+job)/dist,kind:'all',dist,l100:s.l100};
+ return{cpk:s.cost/s.dist,kind:'fuel',dist:s.dist,l100:s.l100};
+}
+function renderCalc(){
+ const el=$('calcOut');if(!el)return;
+ const c=car(),km=num($('tcalc').value),b=tripBasis(c);
+ if(!(km>0)){el.innerHTML=`<div class="ln">${t('calcHint')}</div>`;return}
+ if(!b){el.innerHTML=`<div class="ln">${t('calcNeed')}</div>`;return}
+ const price=priceFor(c.type),lit=km*b.l100/100,fuelC=price>0?lit*price:null;
+ el.innerHTML=`<div class="big">${f(km*b.cpk,0)}<em>${t('eg')}</em></div>
+  <div class="ln">${t('calcLit').replace('{l}',f(lit,2))}${fuelC!=null?' · '+t('calcFuel').replace('{v}',f(fuelC,0)):''}</div>
+  <div class="ln">${(b.kind==='all'?t('calcBasisAll'):t('calcBasisFuel')).replace('{c}',f(b.cpk,2)).replace('{d}',f(b.dist,0)).replace('{l}',f(b.l100))}</div>`;
+}
+function renderTags(){
+ const el=$('ttags');if(!el)return;
+ el.innerHTML=[['work',t('tagWork')],['personal',t('tagPersonal')],['',t('tagNone')]]
+  .map(([v,l])=>`<button class="chip sm" role="radio" aria-checked="${tripTag===v}" data-ttag="${v}">${l}</button>`).join('');
+}
+function tripReset(){
+ tripEditId=null;tripTag='';
+ $('tlabel').value='';$('tkm').value='';$('tdate').value=today();
+ $('tadd').textContent=t('tripAdd');$('tcancel').style.display='none';$('tfb').hidden=true;
+ renderTags();renderCalc();
+}
+function renderTrips(){
+ const el=$('triplist');if(!el)return;
+ const c=car(),b=tripBasis(c),mo=today().slice(0,7);
+ const list=[...c.trips].sort((x,y)=>x.date<y.date?1:x.date>y.date?-1:(y.id-x.id));
+ const m=list.filter(x=>String(x.date||'').slice(0,7)===mo);
+ const kmM=m.reduce((a,x)=>a+(+x.km||0),0);
+ $('triptot').textContent=m.length
+  ?`${t('tripMonth')}: ${f(kmM,0)} ${t('km')}${b?' · '+f(kmM*b.cpk,0)+' '+t('eg'):''} (${m.length===1?t('tripOne'):f(m.length,0)+' '+t('trips')})`
+  :'';
+ el.innerHTML=list.length?list.slice(0,40).map(x=>{
+  const km=+x.km||0,cost=b?km*b.cpk:null;
+  const tag=x.tag==='work'?t('tagWork'):x.tag==='personal'?t('tagPersonal'):'';
+  return `<div class="item"><div><b>${esc(x.label||'—')}</b><small>${x.date} · ${f(km,0)} ${t('km')}${cost!=null?' · '+f(cost,0)+' '+t('eg'):''}${tag?' · '+tag:''}</small></div><div style="display:flex;flex:none"><button class="x" aria-label="Edit" data-tedit="${x.id}">✎</button><button class="x" aria-label="×" data-tdel="${x.id}">✕</button></div></div>`;
+ }).join(''):`<div class="empty">${t('tripNone')}</div>`;
+}
+function renderBudget(){
+ const el=$('budget');if(!el)return;
+ const c=car(),b=+c.budget||0;
+ if(!(b>0)){el.style.display='none';el.innerHTML='';return}
+ const mo=today().slice(0,7);
+ const fuel=c.fills.filter(x=>String(x.date||'').slice(0,7)===mo).reduce((a,x)=>a+x.lit*x.price,0);
+ const ren=c.docs.filter(x=>String(x.date||'').slice(0,7)===mo).reduce((a,x)=>a+(x.cost||0),0);
+ const job=(c.jobs||[]).filter(x=>String(x.date||'').slice(0,7)===mo).reduce((a,x)=>a+(x.cost||0),0);
+ const spent=fuel+ren+job,ratio=spent/b,over=spent>b,cls=over?'over':ratio>=.8?'warn':'';
+ el.style.display='';
+ el.innerHTML=`<div class="bgt"><small>${t('budT')}</small><b>${f(spent,0)} / ${f(b,0)} ${t('eg')}</b></div>
+  <div class="bbar ${cls}"><i style="width:${Math.min(100,Math.round(ratio*100))}%"></i></div>
+  <div class="brow${over?' over':''}"><span>${over?t('budOver').replace('{v}',f(spent-b,0)):t('budLeft').replace('{v}',f(b-spent,0))}</span><span>${f(ratio*100,0)}%</span></div>
+  <p class="h">${t('budBasis').replace('{f}',f(fuel,0)).replace('{r}',f(ren,0)).replace('{j}',f(job,0))}</p>`;
+}
+
 function renderAll(){
  applyTheme();
  document.documentElement.lang=S.lang;document.documentElement.dir=S.lang==='ar'?'rtl':'ltr';
@@ -952,12 +1073,14 @@ function renderAll(){
  $('jdate').value=$('jdate').value||today();
  $('oil').value=car().oil||'';$('price').value=priceFor(car().type);
  renderChips();renderHome();renderSvc();renderMore();renderParts();renderShops();setEditUI();
+ $('tdate').value=$('tdate').value||today();
+ renderTags();renderTrips();renderCalc();
  {const o=cur(car());$('lastodo').textContent=o?`${t('lastOdo')}: ${f(o,0)} ${t('km')}`:''}
 }
 function show(x){
  document.body.classList.remove('prtopen');
  if(x!=='home'&&editMsg){editMsg='';const en=$('editnote');if(en){en.textContent='';en.hidden=true}}
- const order=['home','add','svc','more'];
+ const order=['home','add','svc','trip','more'];
  const prev=order.findIndex(k=>{const e=$('t-'+k);return e&&e.classList.contains('on')});
  const next=order.indexOf(x);
  document.querySelectorAll('.tab').forEach(e=>e.classList.toggle('on',e.id==='t-'+x));
@@ -991,6 +1114,17 @@ $('jadd').onclick=()=>{const c=car(),d=$('jdate').value||today(),shop=$('jshop')
  c.jobs=c.jobs||[];c.jobs.push({id:Date.now(),date:d,shop,what,cost:isFinite(cs)&&cs>0?cs:0,note});
  $('jshop').value='';$('jwhat').value='';$('jcost').value='';$('jnote').value='';$('jdate').value=today();
  save();renderSvc();renderHome()};
+$('tadd').onclick=()=>{
+ const c=car(),d=$('tdate').value||today(),lbl=$('tlabel').value.trim(),km=num($('tkm').value);
+ if(!(km>0)){$('tfb').textContent=t('tripMissKm');$('tfb').className='fb bad';$('tfb').hidden=false;return}
+ if(!lbl){$('tfb').textContent=t('tripMissLbl');$('tfb').className='fb bad';$('tfb').hidden=false;return}
+ if(tripEditId!=null){const z=c.trips.find(q=>q.id===tripEditId);if(z)Object.assign(z,{date:d,label:lbl,km:Math.round(km*10)/10,tag:tripTag})}
+ else c.trips.push({id:Date.now(),date:d,label:lbl,km:Math.round(km*10)/10,tag:tripTag});
+ save();tripReset();renderTrips();renderHome();
+};
+$('tcancel').onclick=()=>{tripReset();renderTrips()};
+$('tcalc').oninput=renderCalc;
+$('carbud').onchange=()=>{const v=num($('carbud').value);car().budget=isFinite(v)&&v>0?Math.round(v):0;save();renderHome();renderMore()};
 $('cartank').onchange=()=>{const v=num($('cartank').value);car().tank=isFinite(v)&&v>0?Math.round(v):0;save();renderAll()};
 $('shadd').onclick=()=>{const name=$('shname').value.trim();if(!name)return;
  let url=$('shurl').value.trim();if(url&&!/^https?:\/\//i.test(url))url='https://'+url;
@@ -1065,6 +1199,11 @@ $('save').onclick=()=>{
 document.addEventListener('click',e=>{
  const g=s=>e.target.closest(s),c=car();let x;
  if(x=g('#editnote')){editMsg='';x.textContent='';x.hidden=true;return}
+ if(x=g('[data-ttag]')){tripTag=x.dataset.ttag;renderTags();return}
+ if(x=g('[data-tedit]')){const id=+x.dataset.tedit,z=car().trips.find(q=>q.id===id);if(!z)return;
+  tripEditId=id;tripTag=z.tag||'';$('tdate').value=z.date||today();$('tlabel').value=z.label||'';$('tkm').value=z.km||'';
+  $('tadd').textContent=t('saveEdit');$('tcancel').style.display='';$('tfb').hidden=true;renderTags();$('tlabel').focus();return}
+ if(x=g('[data-tdel]')){const id=+x.dataset.tdel;twice('t'+id,x,()=>{car().trips=car().trips.filter(q=>q.id!==id);save();renderTrips();return});return}
  if(x=g('[data-ics]')){icsClick(x.dataset.ics);return}
  if(x=g('[data-pc]')){const m=x.dataset.pc,ty=car().type||92;
   if(m==='keep'){S.priceCheck={t:ty,p:car().prices[ty]||0,d:today()};save();renderHome()}
@@ -1105,7 +1244,7 @@ renderAll();
 {const a=$('arc'),n=$('ndl');a.style.transition=n.style.transition='none';a.style.strokeDasharray='0 100';n.style.transform='rotate(135deg)';void a.getBoundingClientRect();a.style.transition=n.style.transition='';setTimeout(renderHome,250)}
 setTimeout(pingCounter,400);
 if(location.hash.replace('#','')==='add')show('add');
-addEventListener('hashchange',()=>{const h=location.hash.replace('#','');if(['home','add','svc','more'].includes(h))show(h)});
+addEventListener('hashchange',()=>{const h=location.hash.replace('#','');if(['home','add','svc','trip','more'].includes(h))show(h)});
 if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)){
  try{navigator.serviceWorker.register('./sw.js',{scope:'./'}).catch(()=>{})}catch(e){}
 }
